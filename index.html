@@ -437,6 +437,214 @@ html.intro:not(.reveal) .leftlnks{opacity:0;pointer-events:none}
 .edtext[aria-pressed=true]{border-color:var(--hot-a);background:rgba(255,79,139,.1)}
 .edkeys{margin-top:8px;font-size:11.5px;color:var(--fg-3);line-height:1.8}
 .edkeys kbd{font-family:var(--f-mono,monospace);font-size:10.5px;padding:1px 5px;border-radius:5px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:var(--fg-2)}
+
+/* ---------- tablets and phones: single column ---------- */
+@media (max-width:1020px){
+  body{padding-bottom:12px}
+  .left{display:contents}
+  .media{grid-area:media;flex:none}
+  .sound{grid-area:snd}
+  .app{grid-template-areas:"top" "stage" "media" "tl" "insp" "snd";gap:12px;height:auto}
+  .scenepanel{flex:none;overflow:visible}
+  .mlist{max-height:220px}
+  .stage .cvwrap{min-height:min(calc((100vw - 44px) * .5625 + 20px),60vh)}
+  .app:has([data-aspect="9:16"][aria-pressed="true"]) .stage .cvwrap{min-height:min(calc((100vw - 44px) * 1.7778 + 20px),74vh)}
+  .foot{position:static;padding:14px 0 2px}
+  .leftlnks{position:static;justify-content:center;flex-wrap:wrap;margin-top:6px}
+  .tourlnk{position:static;display:block;margin:0 auto 10px}
+  .newlnk,.tourlnk,.creditbtn{padding:10px 12px}
+}
+
+/* ---------- elements that only exist on phones (hidden elsewhere) ---------- */
+.m-tabs,.m-go,.m-exp,.m-moreb,.m-sheet,.m-bottom{display:none}
+html.intro:not(.reveal) .m-tabs,html.intro:not(.reveal) .m-bottom{opacity:0;pointer-events:none}
+
+/* ---------- phones: tabs + sticky preview ---------- */
+@media (max-width:720px){
+  body{padding:max(8px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) calc(88px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+
+  /* the old footer area is gone on phones: its links live in the "..." menu instead */
+  .leftlnks,.tourlnk,.foot{display:none}
+
+  /* page = header, then the preview (stays on screen), then ONE panel chosen by the bottom tabs */
+  .app{display:flex;flex-direction:column;gap:10px}
+  .app>*{flex:none}
+  .top{order:0}
+  .stage{order:1}
+  .media,.sound,.insp,.tl{order:2}
+  .panel{padding:10px;border-radius:14px}
+
+  body[data-tab="media"] .insp,body[data-tab="media"] .tl,body[data-tab="media"] .sound{display:none}
+  body[data-tab="tl"] .media,body[data-tab="tl"] .insp,body[data-tab="tl"] .sound{display:none}
+  body[data-tab="edit"] .media,body[data-tab="edit"] .tl,body[data-tab="edit"] .sound{display:none}
+  body[data-tab="sound"] .media,body[data-tab="sound"] .insp,body[data-tab="sound"] .tl{display:none}
+
+  /* bottom tab bar */
+  .m-tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
+    padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));
+    background:rgba(14,16,25,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line-2)}
+  .m-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;padding:6px 4px;border:0;border-radius:12px;
+    background:transparent;color:var(--fg-3);font:600 11px var(--f-body);cursor:pointer}
+  .m-tabs button svg{width:22px;height:22px}
+  .m-tabs button[aria-pressed=true]{color:var(--fg);background:var(--panel-hi);box-shadow:0 0 0 1px var(--line-2) inset}
+  .m-tabs button[aria-pressed=true] svg{color:var(--hot-a)}
+  .m-go{display:block;width:100%;margin-top:10px}
+
+  /* preview stays pinned while you work in the panel below it */
+  .stage{position:sticky;top:0;z-index:20;padding:8px;gap:6px;background:#0e1019;box-shadow:0 12px 26px rgba(5,6,10,.75)}
+  .stage .cvwrap{min-height:min(calc((100vw - 42px) * .5625 + 20px),34vh)}
+  .app:has([data-aspect="9:16"][aria-pressed="true"]) .stage .cvwrap{min-height:min(calc((100vw - 42px) * 1.7778 + 20px),42vh)}
+  .empty{white-space:normal;flex-wrap:wrap;border-radius:16px;padding:8px 8px 8px 14px;gap:6px 10px;bottom:8px;font-size:12px}
+  .empty .tag{display:none}
+  .empty .msg{overflow:visible;text-overflow:clip;flex:1 1 130px}
+  .empty .btn{min-height:36px}
+  .transport{gap:6px 10px}
+  .round{width:44px;height:44px}
+  #seek{order:5;flex:1 1 100%;margin:0}
+  .transport .chk{margin-left:auto}
+  #sceneLbl{order:4;font-size:11px}
+
+  /* header: brand + total time on top; aspect toggle, "..." menu and Export icon below */
+  .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:0}
+  .top::before{content:"";order:4;flex:0 0 100%;height:0;margin:-4px 0}
+  .top .brand{order:1;flex:1 1 auto}
+  .top #totLabel{order:2}
+  .top #exportBtn{display:none}            /* still used behind the scenes by the Export sheet */
+  .top .seg-ctl{order:5}
+  .top .spacer{display:block;order:6;flex:1}
+  .top .modetag{display:none}
+  .top .m-moreb{order:7;display:inline-flex;align-items:center;justify-content:center;width:46px;min-height:44px;padding:0}
+  .top .m-exp{order:8;display:inline-flex;align-items:center;justify-content:center;width:54px;min-height:44px;padding:0}
+  .top .m-moreb svg{width:22px;height:22px}
+  .top .m-exp svg{width:22px;height:22px}
+  .seg-ctl button{padding:9px 16px;min-height:40px}
+
+  /* Intro & outro button: only on the Media tab */
+  .m-bottom{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:10px}
+  body:not([data-tab="media"]) .m-bottom{display:none}
+  .m-bottom #cardBtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px}
+
+  /* sheets (Export, More) slide up from the bottom */
+  .m-sheet{position:fixed;inset:0;z-index:45;align-items:flex-end;background:rgba(5,6,10,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .m-sheet.open{display:flex}
+  .m-sheet-card{width:100%;max-height:88dvh;overflow:auto;display:flex;flex-direction:column;gap:12px;background:var(--panel-solid);border:1px solid var(--line-2);border-bottom:0;
+    border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));animation:mSheetIn .25s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes mSheetIn{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+  .m-sheet-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .m-sheet-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .m-sheet-grid .hsel{display:flex;flex-direction:column;align-items:stretch;gap:4px;font-size:12px}
+  .m-sheet-grid .hsel select{width:100%}
+  .m-sheet-grid .hsel:last-child:nth-child(odd){grid-column:1 / 3}
+  .m-sheet-go{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;font-size:16px}
+  .m-sheet-go svg{width:20px;height:20px}
+  .m-list{display:flex;flex-direction:column;gap:8px}
+  .m-list .btn{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:50px;text-align:left}
+  .m-list .btn svg{width:20px;height:20px;flex:none}
+  .m-credit{text-align:center;color:var(--fg-3);font-size:12px}
+
+  /* touch-friendly controls, and 16px text in fields so iOS does not zoom the page */
+  .btn{min-height:42px}
+  .btn.sm{min-height:40px;padding:8px 12px}
+  .addbtn{padding:8px 12px;min-height:38px}
+  .lnk{padding:8px 6px}
+  select,input[type=text],input[type=number],textarea,.cform input[type=text],.cform textarea,
+  .edsec .fld input[type=number],.edsec .fld input[type=text],.edsec .fld textarea,.contactcard textarea{font-size:16px!important}
+  select{padding:9px 10px;min-height:42px}
+  input[type=range]{height:32px}
+  .chk{min-height:36px}
+  .chk input{width:20px;height:20px}
+  .chip{padding:8px 13px;font-size:13px}
+  .mi .x{padding:8px 12px;font-size:22px}
+  .mi{grid-template-columns:48px minmax(0,1fr) auto}
+  .mi img{width:48px;height:32px}
+  .mlist{max-height:none}
+
+  /* scene / clip panel */
+  .insp{gap:10px}
+  .fld{grid-template-columns:80px minmax(0,1fr) auto}
+  .slot-pick{width:60px;height:40px}
+  .slot{grid-template-columns:60px minmax(0,1fr)}
+  .slot img{width:60px;height:40px}
+  .mini{grid-template-columns:64px minmax(0,1fr) auto}
+  .edsec>summary{padding:13px 12px;font-size:14px}
+  .edsec .fld{grid-template-columns:76px minmax(0,1fr) 50px}
+  .tgrid9{grid-template-columns:repeat(3,38px);gap:6px}
+  .tgrid9 button{width:38px;height:30px}
+  .edkeys{display:none}
+
+  /* timeline */
+  .tl .ph-row{gap:6px}
+  .tl .ph-row .tip{display:none}
+  .tools{width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .tools>*{flex:none}
+  .zoom input{width:80px}
+  .tlwrap{-webkit-overflow-scrolling:touch}
+  .track{touch-action:pan-x}
+  .seg-h,.seg-hl{width:20px}
+  .seg-h::after{right:7px;width:3px}
+  .seg-hl::after{left:7px;width:3px}
+  .tick{font-size:10px}
+
+  /* windows (dialogs) slide up as sheets */
+  .modal{padding:8px;align-items:end}
+  .mcard,.mcard.cmodal,.mcard.tmodal,.pickcard,.newcard,.contactcard{width:100%;max-height:calc(100dvh - 16px);overflow:auto;border-radius:18px 18px 14px 14px;padding:16px}
+  .mcard.excard{padding:20px 18px 18px;border-radius:22px}
+  .ex-pct b{font-size:56px}
+  .tgrid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;overflow:visible}
+  .tcard canvas{width:100%;height:auto}
+  .mixface,.mixface.port{width:100%}
+  .pick-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+  .cvbox{min-height:140px;padding:6px}
+  .cvbox canvas{max-height:34vh}
+  .cform{grid-template-columns:1fr}
+  .cform .wide{grid-column:1}
+  .cform input[type=color]{height:40px}
+  #cImgOpts{grid-template-columns:1fr!important}
+  .cmodal .ph-row{flex-wrap:wrap}
+  .modescr{padding:14px;align-items:start}
+  .mode-card{padding:18px}
+  .mode-in p{margin-bottom:18px}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:14px}
+  .tour-card{width:calc(100vw - 20px)}
+  .tour-btns .btn{min-height:42px}
+}
+
+/* start screen on phones: the cards stack, Automated-Collage Maker first */
+@media (max-width:680px){
+  .mode-card.co{order:-1}
+}
+
+/* very small phones */
+@media (max-width:380px){
+  .wm{font-size:18px}
+  .m-sheet-grid{grid-template-columns:1fr}
+}
+
+/* landscape phones: the preview scrolls with the page instead of pinning */
+@media (max-width:720px) and (orientation:landscape){
+  .stage{position:static;box-shadow:none}
+}
+@media (max-width:1020px) and (orientation:landscape) and (max-height:520px){
+  .stage .cvwrap{min-height:calc(100dvh - 120px)}
+  .app:has([data-aspect="9:16"][aria-pressed="true"]) .stage .cvwrap{min-height:calc(100dvh - 120px)}
+}
+
+/* touch screens: bigger drag handles */
+@media (pointer:coarse){
+  .seg-h,.seg-hl{width:20px}
+  .dropzone{padding:22px 10px}
+}
+
+/* Collagr: keep the background whole on long pages (tablets and phones) */
+@media (max-width:1020px){
+  html{height:auto;min-height:100%}
+  body{
+    min-height:100vh;min-height:100dvh;
+    background-repeat:no-repeat;
+    background-size:100% 100%,100% 100%,100% 100%;
+  }
+}
+
 </style>
 
 <script>(function(){var r=document.documentElement;try{if(sessionStorage.getItem('collagr_skip')==='1'){r.classList.add('reveal','brandin');window.__skipped=1}else r.classList.add('intro');if(matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add('calm');setTimeout(function(){if(!window.__introAlive){r.classList.add('reveal','brandin');r.classList.remove('intro')}},4000)}catch(e){}})()</script>
@@ -2497,6 +2705,130 @@ Promise.all(['https://cdn.jsdelivr.net/npm/mp4-muxer@5/build/mp4-muxer.js','http
     }catch(e){console.error(e)}
     finish()})();
 })();
+})();
+</script>
+
+<script>
+/* Collagr mobile layer v4.
+   Paste this whole <script> block right before </body> (after your main script).
+   Builds the phone-only controls: tab bar, "..." menu, Export icon + sheet, Intro & outro button.
+   On desktop nothing changes: moved items are put back automatically. */
+(function(){
+  var mq=window.matchMedia('(max-width:720px)');
+  var $=function(s){return document.querySelector(s)};
+  var body=document.body,top=$('.top'),app=$('.app');
+  if(!top||!app)return;
+  var svg=function(p,fill){return '<svg viewBox="0 0 24 24" fill="'+(fill||'none')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
+  var ICON={
+    media:svg('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/>'),
+    tl:svg('<rect x="3" y="5" width="18" height="4" rx="1.5"/><rect x="3" y="11" width="11" height="4" rx="1.5"/><rect x="3" y="17" width="15" height="3" rx="1.5"/>'),
+    edit:svg('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'),
+    sound:svg('<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'),
+    exp:svg('<path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>'),
+    dots:svg('<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>','currentColor'),
+    spark:svg('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'),
+    swap:svg('<path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/>'),
+    help:svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.9"/><path d="M12 17h.01"/>'),
+    mail:svg('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>')
+  };
+
+  /* ---------- bottom tab bar: Media | Timeline | Edit | Sound ---------- */
+  var tabs=[['media','Media'],['tl','Timeline'],['edit','Edit'],['sound','Sound']];
+  var nav=document.createElement('nav');
+  nav.className='m-tabs';nav.setAttribute('aria-label','Sections');
+  nav.innerHTML=tabs.map(function(t){return '<button type="button" data-tab="'+t[0]+'" aria-pressed="false">'+ICON[t[0]]+'<span>'+t[1]+'</span></button>'}).join('');
+  body.appendChild(nav);
+
+  /* the timeline cannot measure itself while hidden, so refit it when its tab opens */
+  function fitSoon(){requestAnimationFrame(function(){requestAnimationFrame(function(){
+    var z=$('#zoom');if(z&&+z.value<=8.5){var f=$('#fitBtn');if(f)f.click()}})})}
+  function setTab(t){
+    body.setAttribute('data-tab',t);
+    [].forEach.call(nav.children,function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-tab')===t))});
+    if(t==='tl')fitSoon();
+    window.scrollTo(0,0)}
+  nav.addEventListener('click',function(e){var b=e.target.closest('button');if(b)setTab(b.getAttribute('data-tab'))});
+  setTab('media');
+
+  /* first photo or video added: jump to the timeline so the result is visible */
+  var ml=$('#mlist');
+  if(ml){var n0=ml.children.length;
+    new MutationObserver(function(){var n=ml.children.length;
+      if(n0===0&&n>0&&mq.matches&&body.getAttribute('data-tab')==='media')setTab('tl');n0=n}).observe(ml,{childList:true})}
+
+  /* "Edit selected" button under the timeline */
+  var tl=$('.tl');
+  if(tl){var go=document.createElement('button');go.type='button';go.className='btn hot m-go';go.textContent='Edit selected \u2192';
+    go.addEventListener('click',function(){setTab('edit')});tl.appendChild(go)}
+
+  /* ---------- sheets (slide-up windows) ---------- */
+  var sheets=[];
+  function makeSheet(id,title,inner){
+    var s=document.createElement('div');
+    s.className='m-sheet';s.id=id;s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');s.setAttribute('aria-labelledby',id+'T');
+    s.innerHTML='<div class="m-sheet-card"><div class="m-sheet-h"><h2 id="'+id+'T">'+title+'</h2><button type="button" class="btn sm m-x">Close</button></div>'+inner+'</div>';
+    s.addEventListener('click',function(e){if(e.target===s||e.target.closest('.m-x'))s.classList.remove('open')});
+    body.appendChild(s);sheets.push(s);return s}
+  function closeSheets(){sheets.forEach(function(s){s.classList.remove('open')})}
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape')return;
+    var o=sheets.filter(function(s){return s.classList.contains('open')})[0];
+    if(o){e.stopPropagation();o.classList.remove('open')}},true);
+
+  /* ---------- Export icon (header) + Export sheet ---------- */
+  var ex=$('#exportBtn');
+  var spacer=top.querySelector('.spacer');
+  var expBtn=document.createElement('button');
+  expBtn.type='button';expBtn.className='btn hot m-exp';expBtn.setAttribute('aria-label','Export video');expBtn.title='Export video';
+  expBtn.innerHTML=ICON.exp;
+  top.appendChild(expBtn);
+
+  var exSheet=makeSheet('mExport','Export video',
+    '<p class="note" id="mSheetSub"></p><div class="m-sheet-grid" id="mSheetGrid"></div>'
+    +'<button type="button" class="btn hot m-sheet-go" id="mSheetGo">'+ICON.exp+'<span>Export video</span></button>');
+  var grid=exSheet.querySelector('#mSheetGrid'),sub=exSheet.querySelector('#mSheetSub'),goBtn=exSheet.querySelector('#mSheetGo');
+  expBtn.addEventListener('click',function(){
+    var t=$('#totLabel');
+    sub.textContent=(t?'Total length '+t.textContent.replace(' (max)','')+'. ':'')+'Choose how it should be saved.';
+    exSheet.classList.add('open');goBtn.focus()});
+  goBtn.addEventListener('click',function(){exSheet.classList.remove('open');if(ex)ex.click()});
+
+  /* the real Export button turns off when there is nothing to export; mirror that */
+  function syncDisabled(){if(!ex)return;expBtn.disabled=ex.disabled;goBtn.disabled=ex.disabled}
+  if(ex){new MutationObserver(syncDisabled).observe(ex,{attributes:true,attributeFilter:['disabled']});syncDisabled()}
+
+  /* ---------- "..." menu: What's new, Switch mode, tour, contact (the old footer links) ---------- */
+  var moreBtn=document.createElement('button');
+  moreBtn.type='button';moreBtn.className='btn sm m-moreb';moreBtn.setAttribute('aria-label','More');moreBtn.title='More';
+  moreBtn.innerHTML=ICON.dots;
+  top.appendChild(moreBtn);
+  var items=[['#newBtn',ICON.spark,'What\u2019s new'],['#modeBtn',ICON.swap,'Switch mode'],['#tourBtn',ICON.help,'Take the tour'],['#creditBtn',ICON.mail,'Contact the creator']];
+  var moreSheet=makeSheet('mMore','More',
+    '<div class="m-list">'+items.map(function(it,i){return '<button type="button" class="btn" data-i="'+i+'">'+it[1]+'<span>'+it[2]+'</span></button>'}).join('')+'</div>'
+    +'<p class="m-credit">Ufuk Korkmaz - 2026</p>');
+  moreBtn.addEventListener('click',function(){moreSheet.classList.add('open')});
+  moreSheet.addEventListener('click',function(e){
+    var b=e.target.closest('.m-list .btn');if(!b)return;
+    moreSheet.classList.remove('open');
+    var target=$(items[+b.getAttribute('data-i')][0]);if(target)target.click()});
+
+  /* ---------- bottom block: Intro & outro (shown on the Media tab only, see the CSS) ---------- */
+  var bottom=document.createElement('div');bottom.className='m-bottom';
+  app.parentNode.insertBefore(bottom,app.nextSibling);
+  var cardBtn=$('#cardBtn');
+  var labels=[].slice.call(top.querySelectorAll('label.hsel'));   /* Length, Quality, Frame rate, Format */
+
+  function adopt(){
+    if(mq.matches){
+      labels.forEach(function(l){if(l.parentNode!==grid)grid.appendChild(l)});
+      if(cardBtn&&cardBtn.parentNode!==bottom)bottom.appendChild(cardBtn);
+    }else{
+      closeSheets();
+      if(cardBtn&&cardBtn.parentNode!==top)top.insertBefore(cardBtn,spacer);
+      labels.forEach(function(l){if(l.parentNode!==top)top.insertBefore(l,cardBtn)});
+    }}
+  adopt();
+  if(mq.addEventListener)mq.addEventListener('change',adopt);else if(mq.addListener)mq.addListener(adopt);
 })();
 </script>
 
