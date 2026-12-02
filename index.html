@@ -645,6 +645,16 @@ html.intro:not(.reveal) .m-tabs,html.intro:not(.reveal) .m-bottom{opacity:0;poin
   }
 }
 
+/* Collagr: keep Media and Sound hidden during the opening animation, and fade them in after it */
+@media (max-width:1020px){
+  html.intro:not(.reveal) .media,
+  html.intro:not(.reveal) .sound{opacity:0;pointer-events:none}
+  html.reveal .media,
+  html.reveal .sound{animation:rise .8s cubic-bezier(.2,.8,.2,1) .08s both}
+  html.calm.reveal .media,
+  html.calm.reveal .sound{animation:none!important}
+}
+
 </style>
 
 <script>(function(){var r=document.documentElement;try{if(sessionStorage.getItem('collagr_skip')==='1'){r.classList.add('reveal','brandin');window.__skipped=1}else r.classList.add('intro');if(matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add('calm');setTimeout(function(){if(!window.__introAlive){r.classList.add('reveal','brandin');r.classList.remove('intro')}},4000)}catch(e){}})()</script>
